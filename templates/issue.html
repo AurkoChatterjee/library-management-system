@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Issue a book{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Circulation</div>
+    <h1>Issue a book</h1>
+    <p class="lede">Check a title out to a member. The loan period is 14 days from today.</p>
+  </div>
+</div>
+
+<div class="form-card">
+  {% if available_books and members %}
+  <form method="POST">
+    <div class="field">
+      <label for="book_id">Book</label>
+      <select id="book_id" name="book_id" required>
+        <option value="" disabled selected>Choose a title on the shelf</option>
+        {% for book in available_books %}
+          <option value="{{ book.id }}">{{ book.title }} — {{ book.author }} ({{ book.call_number }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="member_id">Member</label>
+      <select id="member_id" name="member_id" required>
+        <option value="" disabled selected>Choose a member</option>
+        {% for member in members %}
+          <option value="{{ member.id }}">{{ member.name }} ({{ member.roll_no }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <p class="due-note">Due back 14 days from today.</p>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-brass">Issue book</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+  {% else %}
+  <div class="empty-state" style="padding: 8px 0 0;">
+    {% if not available_books %}
+      <p><strong>No copies are currently available.</strong> Every book on the shelf is checked out, or the catalog is empty — add a book first.</p>
+    {% else %}
+      <p><strong>No members are enrolled yet.</strong> Enroll a member before issuing a book.</p>
+    {% endif %}
+    <a href="{{ url_for('books') }}" class="btn btn-ghost btn-sm">Go to catalog</a>
+    <a href="{{ url_for('members') }}" class="btn btn-ghost btn-sm">Go to members</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

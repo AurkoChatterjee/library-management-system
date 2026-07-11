@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Loans &amp; returns{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Circulation</div>
+    <h1>Loans &amp; returns</h1>
+    <p class="lede">Check books back in and see who currently has what.</p>
+  </div>
+  <a href="{{ url_for('issue') }}" class="btn btn-brass">Issue a book</a>
+</div>
+
+<div class="pill-filters" style="margin-bottom: 24px;">
+  <a class="pill {{ 'active' if status == 'active' }}" href="{{ url_for('transactions', status='active') }}">On loan</a>
+  <a class="pill {{ 'active' if status == 'returned' }}" href="{{ url_for('transactions', status='returned') }}">Returned</a>
+  <a class="pill {{ 'active' if status == 'all' }}" href="{{ url_for('transactions', status='all') }}">All records</a>
+</div>
+
+{% if transactions %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr class="{{ 'row-overdue' if t.is_overdue }}">
+        <td>{{ t.book.title }}<div class="mono" style="font-size:0.72rem;">{{ t.book.call_number }}</div></td>
+        <td>{{ t.member.name }}</td>
+        <td class="mono">{{ t.issue_date.strftime('%d %b %Y') }}</td>
+        <td class="mono">{{ t.due_date.strftime('%d %b %Y') }}</td>
+        <td>
+          {% if t.is_returned %}
+            <span class="stamp stamp-available">Returned {{ t.return_date.strftime('%d %b') }}</span>
+            {% if t.fine_paid %}<div class="due-note">&#8377;{{ t.fine_paid }} fine collected</div>{% endif %}
+          {% elif t.is_overdue %}
+            <span class="stamp stamp-out">{{ t.days_overdue }}d overdue</span>
+            <div class="due-note">&#8377;{{ t.running_fine }} owed ({{ fine_per_day }}/day)</div>
+          {% else %}
+            <span class="stamp stamp-low">On loan</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right;">
+          {% if not t.is_returned %}
+          <form method="POST" action="{{ url_for('return_book', transaction_id=t.id) }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Check in</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="stamp stamp-low">Nothing here</div>
+  <p>No loan records in this view yet.</p>
+</div>
+{% endif %}
+{% endblock %}

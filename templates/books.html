@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Catalog</div>
+    <h1>Books</h1>
+    <p class="lede">Every title held by the library, filed the way it would sit in the card catalog.</p>
+  </div>
+  <a href="{{ url_for('book_new') }}" class="btn btn-brass">+ Add a book</a>
+</div>
+
+<form class="toolbar" method="GET">
+  <input class="search-box" type="text" name="q" value="{{ query }}" placeholder="Search by title, author, or call number">
+  {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+  <button type="submit" class="btn btn-ghost btn-sm">Search</button>
+  {% if query %}<a href="{{ url_for('books', category=active_category) }}" class="btn-danger-text">Clear</a>{% endif %}
+</form>
+
+{% if categories %}
+<div class="pill-filters" style="margin-bottom: 24px;">
+  <a class="pill {{ 'active' if not active_category }}" href="{{ url_for('books', q=query) }}">All categories</a>
+  {% for c in categories %}
+    <a class="pill {{ 'active' if active_category == c }}" href="{{ url_for('books', q=query, category=c) }}">{{ c }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if books %}
+<div class="catalog-grid">
+  {% for book in books %}
+  <div class="catalog-card">
+    <div class="catalog-call">{{ book.call_number }}</div>
+    <div class="catalog-title">{{ book.title }}</div>
+    <div class="catalog-author">{{ book.author }}</div>
+    <hr class="catalog-divider">
+    <div class="catalog-foot">
+      <span class="catalog-category">{{ book.category }}</span>
+      {% if book.available_copies == 0 %}
+        <span class="stamp stamp-out">Out</span>
+      {% elif book.available_copies < book.total_copies %}
+        <span class="stamp stamp-low">{{ book.available_copies }}/{{ book.total_copies }}</span>
+      {% else %}
+        <span class="stamp stamp-available">Shelved</span>
+      {% endif %}
+    </div>
+    <div class="catalog-actions">
+      <a href="{{ url_for('book_edit', book_id=book.id) }}" class="btn-danger-text" style="color:var(--color-ink-soft);">Edit</a>
+      <form method="POST" action="{{ url_for('book_delete', book_id=book.id) }}" onsubmit="return confirm('Remove {{ book.title|e }} from the catalog?');">
+        <button type="submit" class="btn-danger-text">Remove</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="stamp stamp-low">No results</div>
+  <p>No books match that search. Try a different title, author, or clear the filters.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Circulation Desk{% endblock %} · Bhopal Institute Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">Bhopal&nbsp;Institute</div>
+      <div class="brand-sub">Central Library · Circulation Desk</div>
+
+      <div class="nav-group">
+        <div class="nav-label">Overview</div>
+        <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Catalog</div>
+        <a class="nav-link {{ 'active' if request.endpoint == 'books' }}" href="{{ url_for('books') }}">Books</a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'members' }}" href="{{ url_for('members') }}">Members</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Circulation</div>
+        <a class="nav-link {{ 'active' if request.endpoint == 'issue' }}" href="{{ url_for('issue') }}">Issue a book</a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'transactions' }}" href="{{ url_for('transactions') }}">Loans &amp; returns</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">About</div>
+        <a class="nav-link {{ 'active' if request.endpoint == 'about' }}" href="{{ url_for('about') }}">The creator</a>
+      </div>
+
+      <div class="sidebar-footer">
+        {% if current_user.is_authenticated %}
+          Signed in as <strong>{{ current_user.username }}</strong>
+          <form method="POST" action="{{ url_for('logout') }}">
+            <button type="submit" class="btn btn-ghost btn-sm" style="width:100%; color:#DCE3D6; border-color:rgba(255,255,255,0.2);">Sign out</button>
+          </form>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

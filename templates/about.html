@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}The Creator{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Colophon</div>
+    <h1>About this catalog</h1>
+    <p class="lede">A note on who built this system, the way early printers once signed the last page of a book.</p>
+  </div>
+</div>
+
+<div class="colophon-card">
+  <div class="colophon-photo">
+    <img src="{{ url_for('static', filename='img/Aurko.jpg') }}" alt="Aurko Chatterjee"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="colophon-photo-fallback">AC</div>
+  </div>
+
+  <div class="colophon-body">
+    <div class="catalog-call" style="text-align:left; margin-top:0;">CREATOR</div>
+    <h2 style="margin-bottom:2px;">Aurko Chatterjee</h2>
+    <p class="due-note" style="font-size:0.85rem; margin-bottom:var(--space-3);">B.Tech CSE Student · VIT Bhopal University</p>
+
+    <p style="max-width:52ch;">
+      This library management system was designed and built as a BTech CSE
+      project — a full-stack circulation desk covering cataloging,
+      membership, and book issue &amp; return, with a frontend deliberately
+      styled after the physical vocabulary of a real library.
+    </p>
+
+    <div class="colophon-links">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AurkoChatterjee" target="_blank" rel="noopener">GitHub — AurkoChatterjee</a>
+      <a class="btn btn-ghost btn-sm" href="https://www.linkedin.com/in/aurko-chatterjee-083717288" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

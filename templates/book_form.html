@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit book' if book else 'Add a book' }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Catalog</div>
+    <h1>{{ 'Edit book' if book else 'Add a book' }}</h1>
+    <p class="lede">{{ 'Update this title\'s catalog record.' if book else 'File a new title into the catalog.' }}</p>
+  </div>
+</div>
+
+<div class="form-card">
+  <form method="POST">
+    <div class="field-row">
+      <div class="field">
+        <label for="call_number">Call number</label>
+        <input type="text" id="call_number" name="call_number" placeholder="e.g. CSE-014" required
+               value="{{ book.call_number if book else '' }}">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" placeholder="e.g. Algorithms" required
+               value="{{ book.category if book else '' }}">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" required value="{{ book.title if book else '' }}">
+    </div>
+
+    <div class="field">
+      <label for="author">Author</label>
+      <input type="text" id="author" name="author" required value="{{ book.author if book else '' }}">
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="isbn">ISBN <span style="font-weight:400; color:var(--color-ink-soft);">(optional)</span></label>
+        <input type="text" id="isbn" name="isbn" value="{{ book.isbn if book else '' }}">
+      </div>
+      <div class="field">
+        <label for="total_copies">Total copies</label>
+        <input type="number" id="total_copies" name="total_copies" min="1" required
+               value="{{ book.total_copies if book else 1 }}">
+      </div>
+    </div>
+
+    {% if book and book.total_copies != book.available_copies %}
+      <p class="due-note">{{ book.total_copies - book.available_copies }} of these copies are currently on loan, so the total can't drop below that.</p>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-brass">{{ 'Save changes' if book else 'Add to catalog' }}</button>
+      <a href="{{ url_for('books') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

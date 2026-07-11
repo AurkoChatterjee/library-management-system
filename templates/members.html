@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Membership</div>
+    <h1>Members</h1>
+    <p class="lede">Everyone enrolled to borrow from the library.</p>
+  </div>
+  <a href="{{ url_for('member_new') }}" class="btn btn-brass">+ Enroll a member</a>
+</div>
+
+<form class="toolbar" method="GET">
+  <input class="search-box" type="text" name="q" value="{{ query }}" placeholder="Search by name or roll number">
+  <button type="submit" class="btn btn-ghost btn-sm">Search</button>
+  {% if query %}<a href="{{ url_for('members') }}" class="btn-danger-text">Clear</a>{% endif %}
+</form>
+
+{% if members %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Roll no.</th><th>Branch</th><th>Contact</th><th>Active loans</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td class="mono">{{ m.roll_no }}</td>
+        <td>{{ m.branch or '—' }}</td>
+        <td>{{ m.email or m.phone or '—' }}</td>
+        <td>
+          {% if m.active_loans %}
+            <span class="stamp stamp-low">{{ m.active_loans|length }} out</span>
+          {% else %}
+            <span style="color:var(--color-ink-soft);">None</span>
+          {% endif %}
+        </td>
+        <td style="text-align:right; white-space:nowrap;">
+          <a href="{{ url_for('member_edit', member_id=m.id) }}" class="btn-danger-text" style="color:var(--color-ink-soft);">Edit</a>
+          <form method="POST" action="{{ url_for('member_delete', member_id=m.id) }}" style="display:inline;" onsubmit="return confirm('Remove {{ m.name|e }} from the member list?');">
+            <button type="submit" class="btn-danger-text">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="stamp stamp-low">No results</div>
+  <p>No members match that search.</p>
+</div>
+{% endif %}
+{% endblock %}

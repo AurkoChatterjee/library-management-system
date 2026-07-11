@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="page-eyebrow">Overview</div>
+    <h1>Circulation Desk</h1>
+    <p class="lede">A snapshot of the shelf: what's out, what's overdue, and who's borrowing.</p>
+  </div>
+  <a href="{{ url_for('issue') }}" class="btn btn-brass">Issue a book</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat-tile">
+    <div class="stat-value">{{ total_books }}</div>
+    <div class="stat-label">Copies in the catalog</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-value">{{ available_books }}</div>
+    <div class="stat-label">On the shelf now</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-value">{{ issued_count }}</div>
+    <div class="stat-label">Currently on loan</div>
+  </div>
+  <div class="stat-tile {{ 'alert' if overdue_count > 0 }}">
+    <div class="stat-value">{{ overdue_count }}</div>
+    <div class="stat-label">Overdue right now</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items:start;">
+  <div>
+    <h2 style="font-size:1.05rem;">Recent activity</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Book</th><th>Member</th><th>Issued</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for t in recent_transactions %}
+          <tr class="{{ 'row-overdue' if t.is_overdue }}">
+            <td>{{ t.book.title }}</td>
+            <td>{{ t.member.name }}</td>
+            <td class="mono">{{ t.issue_date.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if t.is_returned %}
+                <span class="stamp stamp-available">Returned</span>
+              {% elif t.is_overdue %}
+                <span class="stamp stamp-out">{{ t.days_overdue }}d overdue</span>
+              {% else %}
+                <span class="stamp stamp-low">On loan</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center; color:var(--color-ink-soft);">No activity yet — issue your first book to get started.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h2 style="font-size:1.05rem;">Needs a reminder call</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Member</th><th>Book</th><th>Fine</th></tr></thead>
+        <tbody>
+          {% for t in overdue_loans %}
+          <tr class="row-overdue">
+            <td>{{ t.member.name }}</td>
+            <td>{{ t.book.title }}</td>
+            <td class="mono">&#8377;{{ t.running_fine }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center; color:var(--color-ink-soft);">Nothing overdue — the shelf is caught up.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
